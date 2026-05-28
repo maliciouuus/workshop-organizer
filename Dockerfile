@@ -13,8 +13,16 @@ COPY src src
 
 RUN ./gradlew clean bootWar --no-daemon
 
-# Stage 2 – Runtime (Tomcat 10.1 + JDK 21)
-FROM tomcat:10.1-jdk21-temurin
+# Stage 2 – Tomcat binaries (only used to copy into the JRE image)
+FROM tomcat:10.1-jdk21-temurin AS tomcat
+
+# Stage 3 – Runtime (JRE 21 only, no compiler)
+FROM eclipse-temurin:21-jre-jammy
+
+ENV CATALINA_HOME=/usr/local/tomcat
+ENV PATH=$CATALINA_HOME/bin:$PATH
+
+COPY --from=tomcat /usr/local/tomcat $CATALINA_HOME
 
 RUN rm -rf /usr/local/tomcat/webapps/*
 
